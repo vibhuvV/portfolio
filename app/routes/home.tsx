@@ -1,135 +1,115 @@
-import type { Route } from "./+types/home";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
+import type { Route } from "./+types/home";
 import { BlogPost } from "~/components/BlogPost";
 import ExperienceItem from "~/components/ExperienceItem";
-import { SocialHandleList } from "~/components/SocialHandle";
-import { SectionHeading } from "~/components/SectionHeading";
 import { ProjectCard } from "~/components/ProjectCard";
-import { MY_DETAILS, SOCIAL_HANDLE_LIST } from "~/lib/constants";
-import { buildMeta, personJsonLd } from "~/lib/seo";
+import { SectionHeading } from "~/components/SectionHeading";
+import { StructuredData } from "~/components/StructuredData";
+import { MY_DETAILS } from "~/lib/constants";
+import { buildMeta, profileJsonLd } from "~/lib/seo";
 import { getBlogsMetadataList } from "~/lib/services.server";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return buildMeta({
     title: `${MY_DETAILS.name} | ${MY_DETAILS.designation}`,
     description:
-      "Portfolio of Vaibhav Verma, a senior software engineer specializing in React, TypeScript, and scalable UI systems for SaaS platforms.",
-    path: "",
+      "Vaibhav Verma is a senior software engineer at WPP building accessible, high-performance web interfaces with React and TypeScript. Explore his work and technical writing.",
   });
 }
 
-export async function loader({}: Route.LoaderArgs) {
+export async function loader() {
   const blogs = await getBlogsMetadataList(3);
   return { blogs };
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  return (
-    <div className="space-y-24">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-      />
+  const { name, designation, tagline, currentWork, projects } = MY_DETAILS;
+  const [firstName, ...lastName] = name.split(" ");
 
-      <header className="pt-4 sm:pt-8">
-        {MY_DETAILS.availability && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted">
-            <span aria-hidden="true" className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            {MY_DETAILS.availability}
-          </span>
-        )}
-        <p className="mt-6 font-mono text-xs uppercase tracking-[0.3em] text-accent">
-          {MY_DETAILS.designation}
-        </p>
-        <h1 className="mt-4 bg-gradient-to-r from-ink via-body to-muted bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-6xl">
-          {MY_DETAILS.name}
+  return (
+    <>
+      <StructuredData data={profileJsonLd} />
+
+      <header className="home-hero">
+        <p className="hero-role">{designation}</p>
+        <h1 className="hero-name">
+          {firstName} <span>{lastName.join(" ")}</span>
         </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-          {MY_DETAILS.tagline}
-        </p>
-        <SocialHandleList socialsList={SOCIAL_HANDLE_LIST} className="mt-8" />
+        <p className="hero-lead">{tagline}</p>
+        <div className="link-group hero-actions">
+          <a className="solid-link" href="#experience">
+            View experience <ArrowDown aria-hidden="true" size={16} />
+          </a>
+          <a className="text-link" href="#contact">
+            Get in touch <ArrowDown aria-hidden="true" size={15} />
+          </a>
+        </div>
       </header>
 
-      <section>
-        <SectionHeading>About</SectionHeading>
-        <p className="max-w-2xl leading-relaxed text-body">
-          {MY_DETAILS.summary}
-        </p>
+      <aside className="hero-current" aria-label="Current work">
+        <p className="current-label">Currently at {currentWork.company}</p>
+        <p className="current-title">{currentWork.name}</p>
+        <p className="current-description">{currentWork.description}</p>
+      </aside>
+
+      <section className="index-section" aria-labelledby="experience">
+        <div>
+          <SectionHeading id="experience">Experience</SectionHeading>
+          <p className="section-intro">{MY_DETAILS.summary}</p>
+        </div>
+        <ol className="experience-list" role="list">
+          {MY_DETAILS.experience.map((experience) => (
+            <ExperienceItem key={experience.period} {...experience} />
+          ))}
+        </ol>
       </section>
 
-      {MY_DETAILS.projects.length > 0 && (
-        <section>
-          <SectionHeading>Projects</SectionHeading>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {MY_DETAILS.projects.map((project) => (
+      {projects.length > 0 && (
+        <section className="index-section" aria-labelledby="work">
+          <SectionHeading id="work">Selected work</SectionHeading>
+          <div className="project-list">
+            {projects.map((project) => (
               <ProjectCard key={project.title} project={project} />
             ))}
           </div>
         </section>
       )}
 
-      <section>
-        <SectionHeading>Experience</SectionHeading>
-        <ol className="relative ml-1 space-y-12 border-l border-line">
-          {MY_DETAILS.experience.map((exp, index) => (
-            <ExperienceItem
-              key={exp.title + index}
-              title={exp.title}
-              company={exp.company}
-              period={exp.period}
-              description={exp.description}
-            />
-          ))}
-        </ol>
-      </section>
+      {loaderData.blogs.length > 0 && (
+        <section className="index-section" aria-labelledby="latest-writing">
+          <div className="section-rail">
+            <SectionHeading id="latest-writing">Latest writing</SectionHeading>
+            <Link className="text-link" to="/blogs" viewTransition>
+              All articles <ArrowRight aria-hidden="true" size={16} />
+            </Link>
+          </div>
+          <div className="post-list">
+            {loaderData.blogs.map((blog) => (
+              <BlogPost
+                key={blog.name}
+                title={blog.attributes.title}
+                date={blog.attributes.datetime}
+                excerpt={blog.attributes.description}
+                link={`/blogs/${blog.name}`}
+                heading="h3"
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section>
-        <SectionHeading>Skills</SectionHeading>
-        <div className="grid gap-8 sm:grid-cols-2">
-          {MY_DETAILS.skills.map((group) => (
-            <div key={group.category}>
-              <p className="mb-3 font-mono text-xs uppercase tracking-widest text-faint">
-                {group.category}
-              </p>
-              <ul className="flex flex-wrap gap-2">
-                {group.items.map((skill) => (
-                  <li
-                    key={skill}
-                    className="cursor-default rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted transition-colors duration-200 hover:border-faint hover:text-body"
-                  >
-                    {skill}
-                  </li>
-                ))}
-              </ul>
+      <section className="index-section" aria-labelledby="skills">
+        <SectionHeading id="skills">Skills</SectionHeading>
+        <dl className="skills-list">
+          {MY_DETAILS.skills.map(({ category, items }) => (
+            <div key={category}>
+              <dt>{category}</dt>
+              <dd>{items.join(", ")}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
-
-      <section>
-        <SectionHeading>Latest Posts</SectionHeading>
-        <div className="space-y-4">
-          {loaderData.blogs.map((blog) => (
-            <BlogPost
-              key={blog.name}
-              title={blog.attributes.title}
-              date={blog.attributes.datetime}
-              excerpt={blog.attributes.description}
-              link={`/blogs/${blog.name}`}
-            />
-          ))}
-        </div>
-        <Link
-          to="/blogs"
-          className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-accent transition-colors duration-200 hover:text-accent-hover"
-        >
-          View all posts <ArrowRight aria-hidden="true" className="h-4 w-4" />
-        </Link>
-      </section>
-    </div>
+    </>
   );
 }

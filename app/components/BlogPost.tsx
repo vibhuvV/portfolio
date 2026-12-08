@@ -1,5 +1,5 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
-import { ArrowUpRight } from "lucide-react";
 import { formatDate } from "~/lib/utils";
 
 interface BlogPostProps {
@@ -7,23 +7,26 @@ interface BlogPostProps {
   date: string;
   excerpt: string;
   link: string;
+  heading?: "h2" | "h3";
 }
 
-export function BlogPost({ title, date, excerpt, link }: BlogPostProps) {
+export function BlogPost({ title, date, excerpt, link, heading: Heading = "h2" }: BlogPostProps) {
+  const [day, year] = formatDate(date).split(", ");
+
   return (
-    <article className="group rounded-xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-faint sm:p-6">
-      <h3 className="text-lg font-semibold">
-        <Link
-          to={link}
-          className="text-ink transition-colors duration-200 group-hover:text-accent"
-        >
-          {title}
-        </Link>
-      </h3>
-      <p className="mt-1 font-mono text-xs tracking-wide text-faint">
-        {formatDate(date)}
-      </p>
-      <p className="mt-3 text-sm leading-relaxed text-muted">{excerpt}</p>
+    <article className="post-row">
+      <time className="post-date" dateTime={date}>
+        <span>{day}</span>{year && <> <span>{year}</span></>}
+      </time>
+      <div className="post-preview">
+        <Heading className="post-title">
+          <Link to={link} viewTransition prefetch="intent">
+            <span>{title}</span>
+            <ArrowRight aria-hidden="true" size={20} />
+          </Link>
+        </Heading>
+        <p>{excerpt}</p>
+      </div>
     </article>
   );
 }

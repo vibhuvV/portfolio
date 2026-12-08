@@ -23,6 +23,7 @@ concurrency:
 jobs:
   # Single deploy job since we're just deploying
   build-and-deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -48,25 +49,27 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm run build
 
-      - name: Move static files for deplopyment
-        run: |
-          mv build/client/portfolio/* build/client
-
-      - name: Remove unwanted directories
-        run: |
-          rm -r build/client/portfolio && rm -r build/server
-
-      - name: Add 404 page
-        run: |
-          cp 404.html ./build/client/404.html
+      - name: Test and stage Pages artifact
+        run: pnpm test:pages
 
       - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v4
+
+      - name: Verify Pages uses the custom domain
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          expected="$(node -p 'require("./pages.config.json").siteOrigin')"
+          if [ "${PAGES_URL%/}" != "$expected" ]; then
+            echo "::error::Pages is configured for '${PAGES_URL:-no URL}'. Set the Pages custom domain to $expected before deploying the root build."
+            exit 1
+          fi
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "build/client"
+          path: "build/pages"
 
       - name: Deploy to GitHub Pages
         id: deployment

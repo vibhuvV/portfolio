@@ -1,12 +1,5 @@
-interface SectionHeadingProps {
-  children: React.ReactNode;
-}
+import type { ReactNode } from "react";
 
-export function SectionHeading({ children }: SectionHeadingProps) {
-  return (
-    <h2 className="mb-8 flex items-center gap-3 font-mono text-xs font-medium uppercase tracking-[0.25em] text-faint">
-      <span aria-hidden="true" className="h-px w-8 bg-accent/70" />
-      {children}
-    </h2>
-  );
+export function SectionHeading({ children, id }: { children: ReactNode; id: string }) {
+  return <h2 className="section-heading" id={id}>{children}</h2>;
 }

@@ -1,50 +1,48 @@
 import type { Route } from "./+types/blogs";
-import { getBlogsMetadataList } from "~/lib/services.server";
 import { BlogPost } from "~/components/BlogPost";
 import { MY_DETAILS } from "~/lib/constants";
-import { SectionHeading } from "~/components/SectionHeading";
 import { buildMeta } from "~/lib/seo";
+import { getBlogsMetadataList } from "~/lib/services.server";
 
-export function meta({}: Route.MetaArgs) {
+export function meta() {
   return buildMeta({
-    title: `Blogs | ${MY_DETAILS.name}`,
+    title: `Writing | ${MY_DETAILS.name}`,
     description:
-      "Articles on web development, React Router, static site generation, and deployment written by Vaibhav Verma.",
+      "Articles on React, CSS, web performance, and building for the web by Vaibhav Verma.",
     path: "/blogs",
   });
 }
 
-export async function loader({}: Route.LoaderArgs) {
+export async function loader() {
   const blogs = await getBlogsMetadataList();
   return { blogs };
 }
 
-const Blog = ({ loaderData }: Route.ComponentProps) => {
+export default function BlogIndex({ loaderData }: Route.ComponentProps) {
+  const { blogs } = loaderData;
+
   return (
     <>
-      {/* Raw anchor is intentional: client-side navigation to "/" misbehaves on GitHub Pages */}
-      <a
-        href="/portfolio"
-        className="text-sm text-muted transition-colors duration-200 hover:text-ink"
-      >
-        &larr; Home
-      </a>
-      <div>
-        <SectionHeading>Blog</SectionHeading>
-        <div className="space-y-4">
-          {loaderData.blogs.map((blog) => (
-            <BlogPost
-              key={blog.name}
-              title={blog.attributes.title}
-              date={blog.attributes.datetime}
-              excerpt={blog.attributes.description}
-              link={`/blogs/${blog.name}`}
-            />
-          ))}
+      <header className="writing-header">
+        <div>
+          <h1>Writing</h1>
+          <p>Notes on React, CSS, web performance, and what I learn building for the web.</p>
         </div>
+        <p className="writing-count">{blogs.length} {blogs.length === 1 ? "article" : "articles"}</p>
+      </header>
+
+      <div className="post-list writing-index">
+        {blogs.map((blog) => (
+          <BlogPost
+            key={blog.name}
+            title={blog.attributes.title}
+            date={blog.attributes.datetime}
+            excerpt={blog.attributes.description}
+            link={`/blogs/${blog.name}`}
+          />
+        ))}
+        {blogs.length === 0 && <p className="empty-state">No articles published yet.</p>}
       </div>
     </>
   );
-};
-
-export default Blog;
+}

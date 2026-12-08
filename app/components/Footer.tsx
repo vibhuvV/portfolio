@@ -1,19 +1,21 @@
-import { MY_DETAILS, SOCIAL_HANDLE_LIST } from "~/lib/constants";
+import { ArrowUpRight } from "lucide-react";
 import { SocialHandleList } from "~/components/SocialHandle";
+import { SiteShortcuts } from "~/components/SiteShortcuts";
+import { MY_DETAILS, SOCIAL_HANDLE_LIST, SOURCE_URL } from "~/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div>
-          <p className="text-sm text-muted">
-            &copy; {new Date().getFullYear()} {MY_DETAILS.name}
-          </p>
-          <p className="mt-1 font-mono text-xs text-faint">
-            Built with React Router &amp; Tailwind CSS
-          </p>
-        </div>
-        <SocialHandleList socialsList={SOCIAL_HANDLE_LIST} />
+    <footer className="site-width site-footer" id="contact">
+      <div>
+        <p className="footer-title">Get in touch</p>
+        <p className="footer-name">{MY_DETAILS.name}</p>
+      </div>
+      <SocialHandleList socialsList={SOCIAL_HANDLE_LIST} />
+      <div className="footer-utilities">
+        <a className="text-link" href={SOURCE_URL}>
+          View site source <ArrowUpRight aria-hidden="true" size={15} />
+        </a>
+        <SiteShortcuts />
       </div>
     </footer>
   );

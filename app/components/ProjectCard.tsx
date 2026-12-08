@@ -1,41 +1,32 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Link } from "react-router";
 import type { Project } from "~/lib/constants";
 
-interface ProjectCardProps {
-  project: Project;
-}
-
-export function ProjectCard({ project }: ProjectCardProps) {
+export function ProjectCard({ project }: { project: Project }) {
   return (
-    <article className="flex flex-col rounded-xl border border-line bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-faint sm:p-6">
-      <h3 className="text-lg font-semibold">
-        {project.link ? (
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-ink transition-colors duration-200 hover:text-accent"
-          >
-            {project.title}
-            <ArrowUpRight aria-hidden="true" className="h-4 w-4 text-faint" />
-          </a>
-        ) : (
-          project.title
-        )}
-      </h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-        {project.description}
-      </p>
-      <ul className="mt-4 flex flex-wrap gap-2">
-        {project.tech.map((tech) => (
-          <li
-            key={tech}
-            className="rounded-full border border-line px-2.5 py-0.5 font-mono text-xs text-faint"
-          >
-            {tech}
-          </li>
-        ))}
+    <article className="project-feature">
+      <ul className="project-tools" role="list" aria-label="Technologies">
+        {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
       </ul>
+      <h3>{project.title}</h3>
+      <p>{project.description}</p>
+      <div className="link-group">
+        {project.article && (
+          <Link className="text-link" to={project.article} viewTransition>
+            Read the write-up <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        )}
+        {project.github && (
+          <a className="text-link" href={project.github}>
+            View source <ArrowUpRight aria-hidden="true" size={16} />
+          </a>
+        )}
+        {project.link && (
+          <a className="text-link" href={project.link}>
+            Visit site <ArrowUpRight aria-hidden="true" size={16} />
+          </a>
+        )}
+      </div>
     </article>
   );
 }

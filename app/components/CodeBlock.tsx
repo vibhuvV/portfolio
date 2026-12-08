@@ -1,5 +1,5 @@
 import type { FC, HTMLAttributes, ReactElement } from "react";
-import { Children, useId } from "react";
+import { Children, isValidElement } from "react";
 import type { Language } from "prism-react-renderer";
 import { Highlight } from "prism-react-renderer";
 import { CopyClipboardButton } from "./CopyToClipboard";
@@ -66,41 +66,34 @@ function resolveLanguage(lang: string): Language {
   return SUPPORTED_LANGUAGES.has(base) ? base : "plaintext";
 }
 
+const cssTheme = { plain: {}, styles: [] };
+
 export const CodeBlock: FC<HTMLAttributes<HTMLPreElement>> = ({ children }) => {
-  const id = useId();
+  const element = Children.toArray(children)[0];
+  if (!isValidElement(element)) return <pre>{children}</pre>;
 
-  if (!children) {
-    return null;
-  }
-
-  const childrenArray = Children.toArray(children);
-  const codeElement = childrenArray[0] as ReactElement<
-    HTMLAttributes<HTMLPreElement>,
-    string
-  >;
-  const className = codeElement?.props?.className || "";
-  const code = (codeElement.props.children as string) || "";
-  const rawLang = getLanguageFromClassName(className);
+  const codeElement = element as ReactElement<{ className?: string; children?: string }>;
+  const code = codeElement.props.children ?? "";
+  const rawLang = getLanguageFromClassName(codeElement.props.className ?? "");
   const language = resolveLanguage(rawLang);
 
   return (
-    <Highlight code={code.trim()} language={language}>
-      {({ className, tokens, getLineProps, getTokenProps }) => (
-        <div className="my-6 w-full rounded-lg border border-line bg-[#282a36] p-4">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="font-mono text-xs uppercase tracking-wider text-faint">
-              {rawLang || "text"}
-            </span>
-            <CopyClipboardButton title="Copy code" content={code} id={id} />
+    <Highlight code={code.replace(/\n$/, "")} language={language} theme={cssTheme}>
+      {({ className, tokens, getTokenProps }) => (
+        <div className="code-block">
+          <div className="code-toolbar">
+            <span>{rawLang || "Plain text"}</span>
+            <CopyClipboardButton content={code} />
           </div>
-          <pre className={`overflow-x-auto text-sm md:text-base ${className}`}>
-            <code className={className}>
-              {tokens.map((line, i) => (
-                <div key={i} {...getLineProps({ line, key: i })}>
+          <pre className={className} tabIndex={0} aria-label={rawLang ? `${rawLang} code` : "Code example"}>
+            <code>
+              {tokens.map((line, index) => (
+                <span key={index}>
                   {line.map((token, key) => (
                     <span key={key} {...getTokenProps({ token })} />
                   ))}
-                </div>
+                  {index < tokens.length - 1 ? "\n" : null}
+                </span>
               ))}
             </code>
           </pre>

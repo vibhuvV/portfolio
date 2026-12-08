@@ -3,43 +3,78 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="robots" content="noindex" />
     <title>Page not found | Vaibhav Verma</title>
-    <script>
-      window.location.replace("/portfolio");
-    </script>
     <style>
+      :root {
+        color-scheme: light dark;
+        --surface: #ffffff;
+        --ink: #161820;
+        --muted: #535968;
+        --line: #d3d7df;
+        --accent: #285781;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --surface: #101521;
+          --ink: #f7f7f8;
+          --muted: #b4bfd3;
+          --line: #3c4659;
+          --accent: #9bc5e9;
+        }
+      }
       body {
         margin: 0;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background-color: #09090b;
-        color: #d4d4d8;
-        font-family: system-ui, -apple-system, sans-serif;
-        text-align: center;
+        background: var(--surface);
+        color: var(--ink);
+        font: 1rem/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+      }
+      main {
+        margin: clamp(3rem, 12vh, 8rem) auto 3rem;
+        max-width: 48rem;
+        padding-inline: clamp(1.25rem, 5vw, 3rem);
+      }
+      .folio {
+        border-top: 1px solid var(--line);
+        color: var(--accent);
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+        margin: 0 0 1.25rem;
+        padding-top: 0.75rem;
       }
       h1 {
+        font-size: clamp(2rem, 6vw, 3.5rem);
+        letter-spacing: -0.045em;
+        line-height: 1.1;
         margin: 0;
-        font-size: 3rem;
-        color: #f4f4f5;
       }
-      p {
-        color: #a1a1aa;
+      p { color: var(--muted); }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
+        margin-top: 1.5rem;
       }
       a {
-        color: #38bdf8;
+        color: var(--accent);
+        padding-block: 0.625rem;
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
       }
     </style>
   </head>
   <body>
-    <div>
-      <h1>404</h1>
-      <p>
-        Redirecting you home&hellip;
-        <a href="/portfolio">Click here</a> if nothing happens.
-      </p>
-    </div>
+    <main>
+      <p class="folio">404</p>
+      <h1>Page not found</h1>
+      <p>This page may have moved, or the address may be incorrect.</p>
+      <nav aria-label="Find another page">
+        <a href="/">Home</a>
+        <a href="/blogs/">Writing</a>
+      </nav>
+    </main>
   </body>
 </html>

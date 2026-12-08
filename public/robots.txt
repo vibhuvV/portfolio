@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://vibhuvv.github.io/portfolio/sitemap.xml

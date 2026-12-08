@@ -1,7 +1,5 @@
-import { Mail, LinkedinIcon, FileUser } from "lucide-react";
-import { SiGithub } from "@icons-pack/react-simple-icons";
 
-export const SITE_URL = "https://vibhuvv.github.io/portfolio";
+export const SOURCE_URL = "https://github.com/vibhuvV/portfolio";
 
 export interface Project {
   title: string;
@@ -9,6 +7,7 @@ export interface Project {
   tech: string[];
   link?: string;
   github?: string;
+  article?: string;
 }
 
 export const MY_DETAILS = {
@@ -16,14 +15,16 @@ export const MY_DETAILS = {
   designation: "Senior Software Engineer",
   email: "dev.vaibhaverma@gmail.com",
 
-  /** One-liner shown under the name in the hero. Keep it short — it's the first thing recruiters read. */
-  tagline:
-    "I build fast, accessible interfaces for SaaS platforms — currently crafting agentic AI workflows on WPP Open Canvas.",
+  tagline: "I build fast, accessible web interfaces, from analytics dashboards to visual workflow editors.",
 
-  /** Shown as a status pill above the hero name. Set to empty string ("" ) to hide it. */
-  availability: "Open to new opportunities",
-
-  summary: `Frontend Engineer with 6+ years of experience owning React and TypeScript-based products, building scalable UI systems, and optimizing performance for SaaS platforms used by thousands of users. Strong focus on component architecture, state management, accessibility (WCAG), and measurable performance improvements. Experienced in collaborating cross-functionally to deliver production-grade, user-centric features.`,
+  currentWork: {
+    company: "WPP",
+    name: "WPP Open Canvas",
+    description:
+      "Building the node-based canvas and interactions people use to compose AI workflows.",
+  },
+  summary:
+    "My work spans React and TypeScript, with a focus on component architecture, accessibility, and web performance.",
 
   experience: [
     {
@@ -39,8 +40,10 @@ export const MY_DETAILS = {
     },
     {
       title: "Senior Software Engineer",
-      company: "Sourcefuse Technologies",
+      company: "SourceFuse Technologies",
+      id: "sourcefuse",
       description: [
+        "Integrated Keycloak as the identity provider for a legacy web and mobile application, enabled single sign-on (SSO), and migrated more than 400 tenants and 5,000 users to the new provider.",
         "Developed an event-driven inventory prediction module using React and Node.js, integrating generative AI to enhance demand forecasting for a supply chain platform serving 200+ enterprise users.",
         "Built a customizable analytics dashboard using React, Recharts, and DND Kit to visualize 3,000+ monthly transactions.",
         "Optimized frontend performance (code splitting, lazy loading, memoization), reducing initial page load time from 2.4s to 0.8s.",
@@ -89,11 +92,7 @@ export const MY_DETAILS = {
     },
   ],
 
-  /**
-   * Skills grouped by category for the home page. Each group renders as a
-   * labelled row of chips. Add/remove groups and items freely — the section
-   * adapts to whatever is here.
-   */
+
   skills: [
     {
       category: "Languages & Core",
@@ -152,21 +151,16 @@ export const MY_DETAILS = {
     },
   ],
 
-  /**
-   * Featured projects shown on the home page.
-   * The Projects section is hidden while this array is empty.
-   *
-   * To add a project, append an object with this shape:
-   *
-   * {
-   *   title: "Project Name",                 // required — displayed as the card heading
-   *   description: "What it does and your role in it.",  // required — 1-2 lines
-   *   tech: ["React", "TypeScript"],         // required — rendered as small chips
-   *   link: "https://live-demo.example.com", // optional — live/demo URL
-   *   github: "https://github.com/you/repo", // optional — source repo
-   * }
-   */
-  projects: [] as Project[],
+  projects: [
+    {
+      title: "Publishing this portfolio",
+      description:
+        "I built a Markdown publishing workflow so I can write and publish without maintaining a CMS. Each article ships as a prerendered page on GitHub Pages.",
+      tech: ["React Router", "Markdown", "GitHub Pages"],
+      github: SOURCE_URL,
+      article: "/blogs/build-ssg-blog",
+    },
+  ] satisfies Project[],
 
   resumeUrl: "https://tinyurl.com/dev-vaibhav-resume",
 
@@ -191,24 +185,7 @@ export const MY_DETAILS = {
 };
 
 export const SOCIAL_HANDLE_LIST = [
-  {
-    content: <SiGithub className="h-5 w-5" />,
-    link: MY_DETAILS.social.github.link,
-    title: "GitHub",
-  },
-  {
-    content: <LinkedinIcon className="h-5 w-5" />,
-    link: MY_DETAILS.social.linkedIn.link,
-    title: "LinkedIn",
-  },
-  {
-    content: <Mail className="h-5 w-5" />,
-    link: MY_DETAILS.mailTo,
-    title: "Email",
-  },
-  {
-    content: <FileUser className="h-5 w-5" />,
-    link: MY_DETAILS.resumeUrl,
-    title: "Resume",
-  },
+  { link: MY_DETAILS.mailTo, title: "Email" },
+  { link: MY_DETAILS.social.github.link, title: "GitHub" },
+  { link: MY_DETAILS.social.linkedIn.link, title: "LinkedIn" },
 ];

@@ -6,6 +6,9 @@
     "build": "cross-env NODE_ENV=production react-router build && node scripts/generate-sitemap.mjs",
     "dev": "react-router dev",
     "start": "cross-env NODE_ENV=production react-router-serve ./build/server/index.js",
+    "stage:pages": "node scripts/stage-pages.mjs",
+    "preview:pages": "pnpm stage:pages && node scripts/preview-pages.mjs",
+    "test:pages": "pnpm stage:pages && node --test scripts/pages.test.mjs",
     "typecheck": "react-router typegen && tsc"
   },
   "dependencies": {

@@ -1,52 +1,29 @@
-// Generates build/client/sitemap.xml from the actual blog files, so new
-// posts are always included without manual maintenance. Runs as part of
-// `pnpm run build` (after react-router build produces build/client/).
-import fs from "fs/promises";
-import path from "path";
+// Publish the same canonical URLs used by the prerendered route metadata.
+import { readdir, writeFile } from "node:fs/promises";
+import { canonicalUrl, publicUrl } from "../app/lib/public-url.mjs";
 
-const SITE_URL = "https://vibhuvv.github.io/portfolio";
-const BLOGS_DIR = path.resolve("./app/blogs");
-const OUTPUT = path.resolve("./build/client/sitemap.xml");
+const blogs = await readdir(new URL("../app/blogs/", import.meta.url));
+const routes = [
+  "",
+  "blogs",
+  ...blogs.filter((file) => file.endsWith(".md")).map((file) => `blogs/${file.slice(0, -3)}`),
+];
 
-async function getLastmod(fileName) {
-  const content = await fs.readFile(path.join(BLOGS_DIR, fileName), "utf8");
-  const match = content.match(/datetime:\s*"?(\d{4}-\d{2}-\d{2})"?/);
-  return match ? match[1] : null;
-}
-
-async function main() {
-  const files = (await fs.readdir(BLOGS_DIR)).filter((file) =>
-    file.endsWith(".md")
-  );
-
-  const staticUrls = [
-    { loc: `${SITE_URL}`, lastmod: null },
-    { loc: `${SITE_URL}/blogs`, lastmod: null },
-  ];
-
-  const blogUrls = await Promise.all(
-    files.map(async (file) => ({
-      loc: `${SITE_URL}/blogs/${file.replace(/\.md$/, "")}`,
-      lastmod: await getLastmod(file),
-    }))
-  );
-
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${[...staticUrls, ...blogUrls]
-  .map(
-    ({ loc, lastmod }) =>
-      `  <url>\n    <loc>${loc}</loc>${
-        lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : ""
-      }\n  </url>`
-  )
-  .join("\n")}
+${routes.map((route) => `  <url><loc>${canonicalUrl(route)}</loc></url>`).join("\n")}
 </urlset>
 `;
 
-  await fs.mkdir(path.dirname(OUTPUT), { recursive: true });
-  await fs.writeFile(OUTPUT, xml, "utf8");
-  console.log(`sitemap.xml written with ${staticUrls.length + blogUrls.length} URLs`);
-}
+const output = new URL("../build/client/", import.meta.url);
+const robots = `User-agent: *
+Allow: /
 
-main();
+Sitemap: ${publicUrl("sitemap.xml")}
+`;
+
+await Promise.all([
+  writeFile(new URL("sitemap.xml", output), sitemap),
+  writeFile(new URL("robots.txt", output), robots),
+]);
+console.log(`sitemap.xml written with ${routes.length} URLs`);

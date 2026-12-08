@@ -1,27 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <radialGradient id="glow" cx="50%" cy="0%" r="80%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="name" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#a1a1aa"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="#09090b"/>
-  <rect width="1200" height="630" fill="url(#glow)"/>
-  <rect x="60" y="60" width="1080" height="510" fill="none" stroke="#26262b" stroke-width="2" rx="24"/>
-  <g transform="translate(140, 215)">
-    <rect width="200" height="200" rx="44" fill="#111114" stroke="#26262b" stroke-width="4"/>
-    <path d="M56 50 L100 150 L144 50" fill="none" stroke="#38bdf8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="#fff" d="M0 0h1200v630H0z"/>
+  <path fill="none" stroke="#d3d7df" d="M72 72h1056v486H72zM72 190h1056M72 473h1056M981 72v486"/>
+  <path fill="#285781" d="M102 102h56v56h-56z"/>
+  <path fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="bevel" d="m107 121 10 20 10-20m6 0 10 20 10-20"/>
+  <g font-family="Helvetica, Arial, sans-serif">
+    <text x="102" y="270" fill="#285781" font-size="26" font-weight="700">Senior Software Engineer</text>
+    <text x="97" y="380" fill="#161820" font-size="105" font-weight="700" letter-spacing="-5">Vaibhav Verma</text>
+    <text x="102" y="528" fill="#535968" font-size="25">React, TypeScript, and accessible web interfaces</text>
   </g>
-  <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-    <text x="420" y="290" font-size="84" font-weight="700" fill="url(#name)" letter-spacing="-1">Vaibhav Verma</text>
-    <text x="422" y="350" font-size="36" font-weight="400" fill="#a1a1aa">Senior Software Engineer</text>
-    <text x="422" y="415" font-size="26" font-weight="400" fill="#71717a">React · TypeScript · UI Systems · Accessibility</text>
-    <text x="60" y="660" font-size="0" fill="#71717a">.</text>
-  </g>
-  <rect x="420" y="255" width="96" height="5" rx="2.5" fill="#38bdf8"/>
-  <text x="600" y="533" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" fill="#71717a">vibhuvv.github.io/portfolio</text>
 </svg>
