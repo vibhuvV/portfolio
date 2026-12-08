@@ -10,17 +10,16 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import stylesheet from "~/styles/app.css?url";
-import faviconUrl from "~/assets/favicon.svg?url";
-import appleTouchIconUrl from "~/assets/apple-touch-icon.png?url";
 import { Navbar } from "~/components/Navbar";
 import { Footer } from "~/components/Footer";
 
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}`;
+const faviconUrl = "/favicon.png";
 
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
-  { rel: "icon", type: "image/svg+xml", href: faviconUrl },
-  { rel: "apple-touch-icon", href: appleTouchIconUrl },
+  { rel: "icon", type: "image/png", sizes: "180x180", href: faviconUrl },
+  { rel: "apple-touch-icon", sizes: "180x180", href: faviconUrl },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
