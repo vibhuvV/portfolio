@@ -7,14 +7,14 @@ import { ProjectCard } from "~/components/ProjectCard";
 import { SectionHeading } from "~/components/SectionHeading";
 import { StructuredData } from "~/components/StructuredData";
 import { MY_DETAILS } from "~/lib/constants";
-import { buildMeta, profileJsonLd } from "~/lib/seo";
+import { buildMeta, profileJsonLd, websiteJsonLd } from "~/lib/seo";
 import { getBlogsMetadataList } from "~/lib/services.server";
 
 export function meta() {
   return buildMeta({
     title: `${MY_DETAILS.name} | ${MY_DETAILS.designation}`,
     description:
-      "Vaibhav Verma is a senior software engineer at WPP building accessible, high-performance web interfaces with React and TypeScript. Explore his work and technical writing.",
+      "Vaibhav Verma is a senior software engineer at WPP. Explore his web engineering work and articles on React, TypeScript, accessibility, and performance.",
   });
 }
 
@@ -29,6 +29,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <>
+      <StructuredData data={websiteJsonLd} />
       <StructuredData data={profileJsonLd} />
 
       <header className="home-hero">

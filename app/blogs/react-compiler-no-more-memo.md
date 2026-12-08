@@ -1,6 +1,6 @@
 ---
 title: "I removed every useMemo from my app and the React Compiler didn't flinch"
-description: "After a year of the React Compiler in production, memoization went from daily discipline to dead code. What the compiler actually does, where it still needs me, and why my code got simpler."
+description: "How React Compiler handles memoization, when stable references still matter, and what changes when you remove redundant useMemo calls."
 datetime: "2026-07-15"
 ---
 

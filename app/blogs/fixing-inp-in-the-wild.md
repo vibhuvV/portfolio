@@ -1,6 +1,6 @@
 ---
 title: "The 900ms button: a field guide to actually fixing INP"
-description: "Lab scores were green, real users were not. A walkthrough of hunting a slow Interaction to Next Paint in the wild — what the traces showed, what I got wrong first, and the fixes that moved the metric."
+description: "Trace a 900 ms interaction from field data to a browser performance recording, then find the code responsible for the slow response."
 datetime: "2026-08-05"
 ---
 

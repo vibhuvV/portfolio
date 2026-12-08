@@ -1,6 +1,6 @@
 ---
 title: "I added native page transitions to my site and deleted zero JavaScript"
-description: "The View Transitions API finally clicked for me when I wired it into this very site — React Router's viewTransition prop, twelve lines of CSS, and the end of routing-animation libraries."
+description: "Add native view transitions to React Router links and style the route change with CSS while respecting reduced-motion settings."
 datetime: "2026-06-24"
 ---
 

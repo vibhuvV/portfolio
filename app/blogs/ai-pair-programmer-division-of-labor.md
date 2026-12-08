@@ -1,6 +1,6 @@
 ---
 title: "Two years of AI pair programmers: the division of labor that actually works"
-description: "An honest accounting of where coding agents earn their keep on a senior frontend codebase, where they quietly burn your time, and the review habits that keep them from shipping vibes instead of software."
+description: "Where AI coding agents save time on a frontend team, where they create extra work, and how to review their output before it ships."
 datetime: "2026-08-12"
 ---
 

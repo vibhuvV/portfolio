@@ -1,6 +1,6 @@
 ---
 title: Deploy SSG blog site on github
-description: Deploy React Router Framework (Formerly Remix) static blog site on Github pages using Github Actions and setup CI/CD so that new blogs will be deployed when any new markdown file is committed and pushed to Github.
+description: "Deploy a prerendered React Router blog to GitHub Pages with GitHub Actions so new Markdown posts publish when you push them."
 datetime: "2025-01-14"
 ---
 

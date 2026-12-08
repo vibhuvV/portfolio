@@ -1,6 +1,6 @@
 ---
 title: "The CSS I stopped needing JavaScript for"
-description: ":has(), container queries, and native nesting deleted real code from my components — not demo code, the kind with state and props. Notes from untangling a React component library with 2026 baseline CSS."
+description: "Use :has(), container queries, and native CSS nesting to simplify real components and remove state that only exists for styling."
 datetime: "2026-05-12"
 ---
 

@@ -39,33 +39,30 @@ export function buildMeta({ title, description, path, published }: BuildMetaArgs
   ];
 }
 
+export const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@id": websiteId,
+  "@type": "WebSite",
+  name: MY_DETAILS.name,
+  url: homeUrl,
+};
+
 export const profileJsonLd = {
   "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@id": websiteId,
-      "@type": "WebSite",
-      name: MY_DETAILS.name,
-      url: homeUrl,
-    },
-    {
-      "@type": "ProfilePage",
-      url: homeUrl,
-      isPartOf: { "@id": websiteId },
-      mainEntity: { "@id": personId },
-    },
-    {
-      "@id": personId,
-      "@type": "Person",
-      name: MY_DETAILS.name,
-      alternateName: MY_DETAILS.social.github.username,
-      jobTitle: MY_DETAILS.designation,
-      url: homeUrl,
-      worksFor: { "@type": "Organization", name: MY_DETAILS.currentWork.company },
-      sameAs: [MY_DETAILS.social.github.link, MY_DETAILS.social.linkedIn.link],
-      knowsAbout: ["React", "TypeScript", "Web accessibility", "Web performance"],
-    },
-  ],
+  "@type": "ProfilePage",
+  url: homeUrl,
+  isPartOf: { "@id": websiteId },
+  mainEntity: {
+    "@id": personId,
+    "@type": "Person",
+    name: MY_DETAILS.name,
+    alternateName: MY_DETAILS.social.github.username,
+    jobTitle: MY_DETAILS.designation,
+    url: homeUrl,
+    worksFor: { "@type": "Organization", name: MY_DETAILS.currentWork.company },
+    sameAs: [MY_DETAILS.social.github.link, MY_DETAILS.social.linkedIn.link],
+    knowsAbout: ["React", "TypeScript", "Web accessibility", "Web performance"],
+  },
 };
 
 export function articleJsonLd({ title, description, path, published }: Required<BuildMetaArgs>) {
