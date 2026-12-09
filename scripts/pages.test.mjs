@@ -74,6 +74,30 @@ test("article cross-links use root URLs", async () => {
   assert.doesNotMatch(build + deploy, /href="\/portfolio(?:\/|")/);
 });
 
+test("identifies the developer and links articles to the homepage profile", async () => {
+  const home = await getHtml("/");
+  assert.match(home, /<title>Vaibhav Verma \| Senior Software Engineer at WPP<\/title>/);
+  assert.match(home, /<p class="hero-byline"><strong>Vaibhav Verma<\/strong>/);
+  assert.match(home, /<p class="hero-lead">I’m a full-stack developer at (?:<!-- -->)?WPP/);
+
+  const structuredData = Array.from(
+    home.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g),
+    ([, json]) => JSON.parse(json),
+  );
+  const profile = structuredData.find((item) => item["@type"] === "ProfilePage");
+  assert.ok(profile, "homepage has ProfilePage structured data");
+  assert.equal(profile.mainEntity.name, "Vaibhav Verma");
+  assert.match(profile.mainEntity.description, /full-stack developer/);
+  assert.ok(home.includes(`<meta name="description" content="${profile.mainEntity.description}"/>`));
+  assert.deepEqual(profile.mainEntity.sameAs, [
+    "https://github.com/vibhuvV",
+    "https://www.linkedin.com/in/vaibha-verma",
+  ]);
+
+  const post = await getHtml("/blogs/build-ssg-blog/");
+  assert.match(post, /<a\b(?=[^>]*\brel="author")(?=[^>]*\bhref="\/")[^>]*>Vaibhav Verma<\/a>/);
+});
+
 test("canonical URLs match the sitemap and served pages", async () => {
   const sitemap = await (await get("/sitemap.xml")).text();
   const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);

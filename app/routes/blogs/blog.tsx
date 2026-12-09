@@ -68,7 +68,7 @@ export default function BlogArticle({ loaderData, params }: Route.ComponentProps
         </Link>
         <h1>{title}</h1>
         <div className="article-meta">
-          <span>{MY_DETAILS.name}</span>
+          <Link to="/" rel="author" viewTransition>{MY_DETAILS.name}</Link>
           <time dateTime={datetime}>{formatDate(datetime)}</time>
           <span>{loaderData.readingTime} min read</span>
         </div>

@@ -9,14 +9,13 @@ import { ProjectCard } from "~/components/ProjectCard";
 import { SectionHeading } from "~/components/SectionHeading";
 import { StructuredData } from "~/components/StructuredData";
 import { MY_DETAILS } from "~/lib/constants";
-import { buildMeta, profileJsonLd, websiteJsonLd } from "~/lib/seo";
+import { buildMeta, profileDescription, profileJsonLd, websiteJsonLd } from "~/lib/seo";
 import { getBlogsMetadataList } from "~/lib/services.server";
 
 export function meta() {
   return buildMeta({
-    title: `${MY_DETAILS.name} | ${MY_DETAILS.designation}`,
-    description:
-      "Vaibhav Verma is a full-stack software engineer at WPP working on serverless microservices and AI workflows. He writes about building for the web.",
+    title: `${MY_DETAILS.name} | ${MY_DETAILS.designation} at ${MY_DETAILS.currentWork.company}`,
+    description: profileDescription,
   });
 }
 
@@ -26,7 +25,7 @@ export async function loader() {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { name, experience, projects, skills, summary } = MY_DETAILS;
+  const { name, currentWork, experience, projects, skills, summary } = MY_DETAILS;
 
   return (
     <>
@@ -35,12 +34,12 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
       <header className="site-width home-hero">
         <div className="hero-copy">
-          <p className="hero-role">Full-stack developer / Gurugram, India</p>
+          <p className="hero-byline"><strong>{name}</strong> / Gurugram, India</p>
           <h1>I like the parts<br />you can touch.</h1>
           <p className="hero-note">and the state behind them.</p>
           <p className="hero-lead">
-            I’m {name.split(" ")[0]}. I build tools for complex work, from analytics dashboards
-            to the serverless services that power AI workflows.
+            I’m a full-stack developer at {currentWork.company}. I build analytics dashboards
+            and the serverless services behind AI workflows.
           </p>
         </div>
         <DeskBell />

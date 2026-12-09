@@ -123,7 +123,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; line-height: 1.
   padding-block: clamp(3.5rem, 7.65vw, 6.875rem) clamp(3.5rem, 8vw, 6rem);
 }
 
-.hero-role {
+.hero-byline {
   font: 0.8125rem/1.6 var(--code-font);
   letter-spacing: 0.025em;
   text-transform: uppercase;
@@ -135,7 +135,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; line-height: 1.
 }
 .hero-note {
   width: fit-content;
-  margin: 1.25rem 0 0 0.5em;
+  margin: 1.75rem 0 0 0.5em;
   transform: rotate(-3deg);
   transform-origin: left;
   color: var(--accent);
@@ -563,8 +563,13 @@ body { display: flex; flex-direction: column; min-height: 100vh; line-height: 1.
 .article-header > .text-link { grid-column: 1 / -1; justify-self: start; margin-bottom: clamp(0.875rem, 2.75vw, 2rem); }
 .article-header h1 { grid-column: 2; font-size: clamp(2.5rem, 6.4vw, 5.75rem); line-height: 1.01; text-wrap: balance; }
 .article-meta { grid-column: 1; grid-row: 2 / span 2; display: grid; gap: 0.35rem; }
-.article-meta > :first-child { font-weight: 650; }
-.article-meta > :not(:first-child) { color: var(--muted); }
+.article-meta a {
+  justify-self: start;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.article-meta :is(time, span) { color: var(--muted); }
 .article-description {
   grid-column: 2;
   max-width: 61ch;
@@ -677,6 +682,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; line-height: 1.
   .wordmark { width: fit-content; }
   .header-nav { justify-content: space-between; }
   .home-hero { padding-top: 3.25rem; }
+  .hero-note { font-size: clamp(1.25rem, 5.75vw, 1.4rem); }
   .experience-row { grid-template-columns: minmax(0, 1fr); }
   .experience-row > :last-child { grid-column: 1; }
   .skills-list > div { grid-template-columns: minmax(0, 1fr); }

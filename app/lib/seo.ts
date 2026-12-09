@@ -7,6 +7,10 @@ const websiteId = `${homeUrl}#website`;
 const shareImage = publicUrl("og-image.png");
 const shareImageAlt = "Vaibhav Verma, Senior Software Engineer";
 
+export const profileDescription =
+  `${MY_DETAILS.name} is a full-stack developer based in Gurugram, India. ` +
+  `He builds AI workflows at ${MY_DETAILS.currentWork.company} and writes about React and web performance.`;
+
 interface BuildMetaArgs {
   title: string;
   description: string;
@@ -57,6 +61,7 @@ export const profileJsonLd = {
     "@type": "Person",
     name: MY_DETAILS.name,
     alternateName: MY_DETAILS.social.github.username,
+    description: profileDescription,
     jobTitle: MY_DETAILS.designation,
     url: homeUrl,
     worksFor: { "@type": "Organization", name: MY_DETAILS.currentWork.company },
