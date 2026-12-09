@@ -198,7 +198,7 @@ Now if we commit and push, our blog website will work properly because now all o
 
 ## Conclusion
 
-By using GitHub Actions to deploy your static files to GitHub Pages, we have streamlines our workflow and can ensure your site is always up-to-date.
+By using GitHub Actions to deploy your static files to GitHub Pages, we have streamlined our workflow and can ensure your site is always up-to-date.
 This automation reduces manual effort and improves efficiency, allowing us to focus on building great content.
 
 We can now directly write blogs from Github UI and when we commit our code will be built and deployed and because all our blogs are
