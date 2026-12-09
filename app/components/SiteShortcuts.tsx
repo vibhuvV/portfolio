@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight, Keyboard, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import { SectionLink } from "~/components/SectionLink";
 import { MY_DETAILS, SOURCE_URL } from "~/lib/constants";
 
 export function SiteShortcuts() {
@@ -53,9 +54,9 @@ export function SiteShortcuts() {
         </header>
         <ul role="list">
           <li>
-            <Link to="/#experience" onClick={() => dialog.current?.close()}>
+            <SectionLink pathname="/" hash="#experience" onClick={() => dialog.current?.close()}>
               Experience <ArrowRight aria-hidden="true" size={16} />
-            </Link>
+            </SectionLink>
           </li>
           <li>
             <Link to="/blogs" viewTransition onClick={() => dialog.current?.close()}>

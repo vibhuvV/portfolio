@@ -67,8 +67,10 @@ test("serves Home, all prerendered posts, and their route data at the domain roo
 test("article cross-links use root URLs", async () => {
   const build = await getHtml("/blogs/build-ssg-blog/");
   const deploy = await getHtml("/blogs/deploy-ssg-blog-github/");
-  assert.ok(build.includes(`href="/blogs/deploy-ssg-blog-github"`));
-  assert.equal(deploy.split(`href="/blogs/build-ssg-blog"`).length - 1, 2);
+  const articleBody = (html) =>
+    html.split('<div class="prose">')[1].split('<footer class="article-footer">')[0];
+  assert.ok(articleBody(build).includes(`href="/blogs/deploy-ssg-blog-github"`));
+  assert.equal(articleBody(deploy).split(`href="/blogs/build-ssg-blog"`).length - 1, 2);
   assert.doesNotMatch(build + deploy, /href="\/portfolio(?:\/|")/);
 });
 

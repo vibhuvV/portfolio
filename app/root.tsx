@@ -6,12 +6,12 @@ import {
   Meta,
   Outlet,
   Scripts,
-  ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
 import stylesheet from "~/styles/app.css?url";
 import { Navbar } from "~/components/Navbar";
 import { Footer } from "~/components/Footer";
+import { SiteScrollRestoration } from "~/components/SiteScrollRestoration";
 
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}`;
 const faviconUrl = "/favicon.png";
@@ -36,11 +36,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <Navbar />
-        <main className="site-width site-main" id="main-content" tabIndex={-1}>
+        <main className="site-main" id="main-content" tabIndex={-1}>
           {children}
         </main>
         <Footer />
-        <ScrollRestoration />
+        <SiteScrollRestoration />
         <Scripts />
       </body>
     </html>
@@ -56,7 +56,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const title = notFound ? "Page not found" : "Something went wrong";
 
   return (
-    <div className="route-error">
+    <div className="site-width route-error">
       {notFound && <p className="post-date">404</p>}
       <h1>{title}</h1>
       <p>{notFound ? "This page may have moved, or the address may be incorrect." : "Try again, or return to the homepage."}</p>

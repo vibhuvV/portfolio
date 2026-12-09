@@ -8,26 +8,26 @@
     <style>
       :root {
         color-scheme: light dark;
-        --surface: #ffffff;
-        --ink: #161820;
-        --muted: #535968;
-        --line: #d3d7df;
-        --accent: #285781;
+        --surface: #e9ecf7;
+        --ink: #17254d;
+        --muted: #4e6086;
+        --line: #abb8d6;
+        --accent: #344d9a;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --surface: #101521;
-          --ink: #f7f7f8;
-          --muted: #b4bfd3;
-          --line: #3c4659;
-          --accent: #9bc5e9;
+          --surface: #111b37;
+          --ink: #f5f7ff;
+          --muted: #abb8d6;
+          --line: #475880;
+          --accent: #b5c7ff;
         }
       }
       body {
         margin: 0;
         background: var(--surface);
         color: var(--ink);
-        font: 1rem/1.6 "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font: 1rem/1.6 Arial, Helvetica, sans-serif;
       }
       main {
         margin: clamp(3rem, 12vh, 8rem) auto 3rem;
@@ -37,15 +37,14 @@
       .folio {
         border-top: 1px solid var(--line);
         color: var(--accent);
-        font-size: 0.875rem;
+        font: 0.8125rem/1.5 Menlo, Consolas, monospace;
         font-variant-numeric: tabular-nums;
         margin: 0 0 1.25rem;
         padding-top: 0.75rem;
       }
       h1 {
-        font-size: clamp(2rem, 6vw, 3.5rem);
+        font: 400 clamp(2rem, 6vw, 3.5rem)/1.1 Georgia, "Times New Roman", serif;
         letter-spacing: -0.045em;
-        line-height: 1.1;
         margin: 0;
       }
       p { color: var(--muted); }

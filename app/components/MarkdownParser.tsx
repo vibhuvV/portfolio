@@ -1,6 +1,7 @@
 import ReactMarkdown from "react-markdown";
 import { Link } from "react-router";
 import { CodeBlock } from "./CodeBlock";
+import { SectionLink } from "./SectionLink";
 
 export default function MarkdownParser({ markdown }: { markdown: string }) {
   return (
@@ -14,6 +15,10 @@ export default function MarkdownParser({ markdown }: { markdown: string }) {
             return <CodeBlock>{children}</CodeBlock>;
           },
           a({ node, href, ...props }) {
+            if (href?.startsWith("#") && href.length > 1) {
+              return <SectionLink {...props} hash={href} />;
+            }
+
             const pathname = href?.split(/[?#]/, 1)[0] ?? "";
             const isBlogRoute = /^\/blogs(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?\/?$/.test(pathname);
 

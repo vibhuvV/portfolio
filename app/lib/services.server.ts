@@ -5,23 +5,20 @@ import {
 } from "~/lib/utils.server";
 
 export const getBlogsMetadataList = async (limit?: number) => {
-  const blogFileNames = await readPostsName(limit);
-
-  const fileContents = await Promise.all(
-    blogFileNames.map((blogFileName) => readPost(blogFileName))
+  const files = await readPostsName();
+  const posts = await Promise.all(
+    files.map(async (name) => {
+      const { attributes } = getBlogMetadataAndBody(await readPost(name));
+      return { name, attributes };
+    })
   );
-  const metadataAndBody = await Promise.all(
-    fileContents.map((fileContent) => getBlogMetadataAndBody(fileContent))
-  );
 
-  return metadataAndBody
-    .map((data, idx) => ({
-      name: blogFileNames[idx],
-      attributes: data.attributes,
-    }))
+  return posts
     .sort(
       (a, b) =>
-        new Date(b.attributes.datetime).getTime() -
-        new Date(a.attributes.datetime).getTime()
-    );
+        (Date.parse(b.attributes.datetime) || 0) -
+        (Date.parse(a.attributes.datetime) || 0) ||
+        a.name.localeCompare(b.name)
+    )
+    .slice(0, limit);
 };

@@ -5,6 +5,7 @@ import MarkdownParser from "~/components/MarkdownParser";
 import { StructuredData } from "~/components/StructuredData";
 import { MY_DETAILS } from "~/lib/constants";
 import { articleJsonLd, buildMeta } from "~/lib/seo";
+import { getBlogsMetadataList } from "~/lib/services.server";
 import { formatDate } from "~/lib/utils";
 import { getBlogMetadataAndBody, readPost } from "~/lib/utils.server";
 import stylesUrl from "~/styles/code-theme.css?url";
@@ -32,23 +33,28 @@ export function meta({ data, params, error }: Route.MetaArgs) {
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
+  let content;
   try {
-    const content = await readPost(params.blogId);
-    const parsed = await getBlogMetadataAndBody(content);
-    const wordCount = parsed.body.trim().split(/\s+/).length;
-    const readingTime = Math.max(1, Math.round(wordCount / 200));
-
-    return { ...parsed, readingTime };
-  } catch {
+    content = await readPost(params.blogId);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     throw data("No blog found", { status: 404 });
   }
+
+  const parsed = getBlogMetadataAndBody(content);
+  const readingTime = Math.max(1, Math.round(parsed.body.trim().split(/\s+/).length / 200));
+  const posts = await getBlogsMetadataList();
+  const position = posts.findIndex((post) => post.name === params.blogId);
+  const next = position >= 0 ? posts[position + 1] : undefined;
+
+  return { ...parsed, readingTime, next };
 }
 
 export default function BlogArticle({ loaderData, params }: Route.ComponentProps) {
   const { title, description, datetime } = loaderData.attributes;
 
   return (
-    <article className="article-page">
+    <article className="site-width article-page">
       <StructuredData data={articleJsonLd({
         title,
         description,
@@ -57,7 +63,7 @@ export default function BlogArticle({ loaderData, params }: Route.ComponentProps
       })} />
       <div className="reading-progress" aria-hidden="true" />
       <header className="article-header">
-        <Link className="text-link" to="/blogs" viewTransition>
+        <Link className="text-link" to="/blogs" viewTransition prefetch="intent">
           <ArrowLeft aria-hidden="true" size={16} /> All articles
         </Link>
         <h1>{title}</h1>
@@ -66,12 +72,23 @@ export default function BlogArticle({ loaderData, params }: Route.ComponentProps
           <time dateTime={datetime}>{formatDate(datetime)}</time>
           <span>{loaderData.readingTime} min read</span>
         </div>
+        <p className="article-description">{description}</p>
       </header>
       <MarkdownParser markdown={loaderData.body} />
       <footer className="article-footer">
-        <Link className="text-link" to="/blogs" viewTransition>
-          More writing <ArrowRight aria-hidden="true" size={16} />
-        </Link>
+        {loaderData.next ? (
+          <div className="article-next">
+            <h2>Keep reading</h2>
+            <Link to={`/blogs/${loaderData.next.name}`} viewTransition prefetch="intent">
+              <span>{loaderData.next.attributes.title}</span>
+              <ArrowRight aria-hidden="true" size={21} />
+            </Link>
+          </div>
+        ) : (
+          <Link className="text-link" to="/blogs" viewTransition prefetch="intent">
+            All articles <ArrowRight aria-hidden="true" size={16} />
+          </Link>
+        )}
       </footer>
     </article>
   );

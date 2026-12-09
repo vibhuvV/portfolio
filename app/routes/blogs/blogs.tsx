@@ -22,11 +22,11 @@ export default function BlogIndex({ loaderData }: Route.ComponentProps) {
   const { blogs } = loaderData;
 
   return (
-    <>
+    <div className="site-width writing-page">
       <header className="writing-header">
         <div>
           <h1>Writing</h1>
-          <p>Notes on React, CSS, web performance, and what I learn building for the web.</p>
+          <p>I write about the details behind everyday interactions, like why a button feels slow or how a point on a canvas stays under your cursor as you zoom.</p>
         </div>
         <p className="writing-count">{blogs.length} {blogs.length === 1 ? "article" : "articles"}</p>
       </header>
@@ -43,6 +43,6 @@ export default function BlogIndex({ loaderData }: Route.ComponentProps) {
         ))}
         {blogs.length === 0 && <p className="empty-state">No articles published yet.</p>}
       </div>
-    </>
+    </div>
   );
 }
