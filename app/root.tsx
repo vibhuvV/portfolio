@@ -14,12 +14,11 @@ import { Footer } from "~/components/Footer";
 import { SiteScrollRestoration } from "~/components/SiteScrollRestoration";
 
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch{}`;
-const faviconUrl = "/favicon.png";
-
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
-  { rel: "icon", type: "image/png", sizes: "180x180", href: faviconUrl },
-  { rel: "apple-touch-icon", sizes: "180x180", href: faviconUrl },
+  { rel: "icon", type: "image/png", sizes: "180x180", href: "/favicon.png" },
+  { rel: "icon", type: "image/svg+xml", sizes: "any", href: "/favicon.svg" },
+  { rel: "apple-touch-icon", sizes: "180x180", href: "/favicon.png" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

@@ -1,6 +1,6 @@
 ---
 title: "The CSS I stopped needing JavaScript for"
-description: "Use :has(), container queries, and native CSS nesting to simplify real components and remove state that only exists for styling."
+description: "Use :has(), container queries, and native CSS nesting to simplify real components, reduce styling-only state, and make layouts adapt to the space they get."
 datetime: "2026-05-12"
 ---
 

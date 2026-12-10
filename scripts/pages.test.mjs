@@ -77,7 +77,7 @@ test("article cross-links use root URLs", async () => {
 test("identifies the developer and links articles to the homepage profile", async () => {
   const home = await getHtml("/");
   assert.match(home, /<title>Vaibhav Verma \| Senior Software Engineer at WPP<\/title>/);
-  assert.match(home, /<p class="hero-byline"><strong>Vaibhav Verma<\/strong>/);
+  assert.match(home, /<h1>Vaibhav(?:<!-- -->)? <em>Verma<\/em><\/h1>/);
   assert.match(home, /<p class="hero-lead">I’m a full-stack developer at (?:<!-- -->)?WPP/);
 
   const structuredData = Array.from(
@@ -98,7 +98,7 @@ test("identifies the developer and links articles to the homepage profile", asyn
   assert.match(post, /<a\b(?=[^>]*\brel="author")(?=[^>]*\bhref="\/")[^>]*>Vaibhav Verma<\/a>/);
 });
 
-test("canonical URLs match the sitemap and served pages", async () => {
+test("indexable pages have matching canonical URLs and 150–160 character descriptions", async () => {
   const sitemap = await (await get("/sitemap.xml")).text();
   const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
   const articles = (await readdir(new URL("../app/blogs/", import.meta.url)))
@@ -110,6 +110,13 @@ test("canonical URLs match the sitemap and served pages", async () => {
     const html = await getHtml(new URL(url).pathname);
     assert.ok(html.includes(`<link rel="canonical" href="${url}"/>`), url);
     assert.ok(html.includes(`property="og:url" content="${url}"`), url);
+
+    const descriptions = [...html.matchAll(/<meta name="description" content="([^"]*)"\/>/g)];
+    assert.equal(descriptions.length, 1, `${url} should have one meta description`);
+    const [[, description]] = descriptions;
+    // React escapes these characters in attributes. Each escape stands for one character.
+    const length = [...description.replace(/&(?:amp|lt|gt|quot|#x27);/g, " ")].length;
+    assert.ok(length >= 150 && length <= 160, `${url} has a ${length}-character meta description`);
 
     if (articles.includes(url)) {
       assert.ok(html.includes('property="og:type" content="article"'), url);

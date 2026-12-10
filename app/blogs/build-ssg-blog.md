@@ -1,6 +1,6 @@
 ---
 title: Build your SSG blogs using React Router Framework (Formerly Remix)
-description: Create your static blog site in React Router Framework (Formerly Remix). Add new blogs by directly writing blogs in Markdown.
+description: "Build a static blog with React Router and Markdown. Set up file-based posts, prerender article pages, and add metadata so search engines can find your writing."
 datetime: "2025-01-14"
 ---
 

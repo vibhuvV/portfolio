@@ -173,7 +173,6 @@ export const MY_DETAILS = {
 };
 
 export const SOCIAL_HANDLE_LIST = [
-  { link: MY_DETAILS.mailTo, title: "Email" },
   { link: MY_DETAILS.social.github.link, title: "GitHub" },
   { link: MY_DETAILS.social.linkedIn.link, title: "LinkedIn" },
 ];

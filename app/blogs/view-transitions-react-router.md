@@ -1,6 +1,6 @@
 ---
 title: "I added native page transitions to my site and deleted zero JavaScript"
-description: "Add native view transitions to React Router links and style the route change with CSS while respecting reduced-motion settings."
+description: "Add native view transitions to React Router links, use CSS to style route changes and shared elements, and respect reduced-motion settings along the way."
 datetime: "2026-06-24"
 ---
 

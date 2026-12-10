@@ -49,7 +49,7 @@ const steps = [
   { label: "Route note", icon: Send },
 ];
 
-export function PaperTrail() {
+export function PaperTrail({ revealed }: { revealed: boolean }) {
   const [note, setNote] = useState(notes[0]);
   const [detail, setDetail] = useState(note.sample);
   const [run, setRun] = useState<{ detail: string; revision: number } | null>(null);
@@ -67,11 +67,11 @@ export function PaperTrail() {
   }
 
   return (
-    <section className="experiment" aria-labelledby="experiment">
+    <section className="experiment" id="experiment" aria-labelledby="paper-trail-title" data-revealed={revealed} tabIndex={-1}>
       <div className="site-width">
-        <SectionHeading id="experiment">The paper trail</SectionHeading>
+        <SectionHeading id="paper-trail-title">The Paper Trail</SectionHeading>
         <p className="experiment-intro">
-          Give an office note somewhere to go. Try sending one with a detail missing and see where it lands.
+          A little experiment in routing office notes. Try sending one with a detail missing and see where it lands.
         </p>
 
         <div className="paper-trail">
@@ -141,7 +141,12 @@ export function PaperTrail() {
                       : `Before this goes to ${note.destination.toLowerCase()}, add a value for “${note.field}”.`}
                   </p>
                   {run.detail && note.id === "pretzel" && (
-                    <a className="paper-trail-cameo" href="https://www.youtube.com/watch?v=Wclm0bykAEE">
+                    <a
+                      className="paper-trail-cameo"
+                      href="https://www.youtube.com/watch?v=Wclm0bykAEE"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       A nod to <cite>The Office</cite>
                       <ArrowRight size={14} aria-hidden="true" />
                     </a>

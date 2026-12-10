@@ -1,6 +1,6 @@
 ---
 title: "Two years of AI pair programmers: the division of labor that actually works"
-description: "Where AI coding agents save time on a frontend team, where they create extra work, and how to review their output before it ships."
+description: "Where AI coding agents save time on frontend teams, where they create extra work, and what to check in an AI-generated change before it ships to users."
 datetime: "2026-08-12"
 ---
 

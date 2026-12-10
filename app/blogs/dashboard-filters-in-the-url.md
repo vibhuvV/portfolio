@@ -1,6 +1,6 @@
 ---
 title: "A dashboard filter is a link waiting to happen"
-description: "Make dashboard views shareable with URL-backed filters, validated parameters, and a browser history that makes sense."
+description: "Build shareable dashboard views with URL-backed filters, validated parameters, and browser history that restores the view when someone hits the Back button."
 datetime: "2026-12-09"
 ---
 

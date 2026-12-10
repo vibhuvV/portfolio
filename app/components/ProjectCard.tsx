@@ -5,11 +5,11 @@ import type { Project } from "~/lib/constants";
 export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="project-feature">
+      <h3>{project.title}</h3>
+      <p>{project.description}</p>
       <ul className="project-tools" role="list" aria-label="Technologies">
         {project.tech.map((tech) => <li key={tech}>{tech}</li>)}
       </ul>
-      <h3>{project.title}</h3>
-      <p>{project.description}</p>
       <div className="link-group">
         {project.article && (
           <Link className="text-link" to={project.article} viewTransition>

@@ -1,6 +1,6 @@
 ---
 title: "The math behind zooming to your cursor"
-description: "Keep a point on a node canvas pinned under the cursor while zooming, using one coordinate conversion and a pan adjustment."
+description: "Keep a point on a node canvas pinned under the cursor while zooming. Convert between screen and world coordinates and adjust pan to hold the point steady."
 datetime: "2026-12-09"
 ---
 

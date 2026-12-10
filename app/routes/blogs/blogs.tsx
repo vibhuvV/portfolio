@@ -8,7 +8,7 @@ export function meta() {
   return buildMeta({
     title: `Writing | ${MY_DETAILS.name}`,
     description:
-      "Articles on React, CSS, web performance, and building for the web by Vaibhav Verma.",
+      "Read Vaibhav Verma's articles on React, CSS, and web performance, from tracking down slow interactions to building shareable dashboards and zoomable canvases.",
     path: "/blogs",
   });
 }
@@ -24,11 +24,8 @@ export default function BlogIndex({ loaderData }: Route.ComponentProps) {
   return (
     <div className="site-width writing-page">
       <header className="writing-header">
-        <div>
-          <h1>Writing</h1>
-          <p>I write about the details behind everyday interactions, like why a button feels slow or how a point on a canvas stays under your cursor as you zoom.</p>
-        </div>
-        <p className="writing-count">{blogs.length} {blogs.length === 1 ? "article" : "articles"}</p>
+        <h1>Writing</h1>
+        <p>I write about the details behind everyday interactions, like why a button feels slow or how a point on a canvas stays under your cursor as you zoom.</p>
       </header>
 
       <div className="post-list writing-index">

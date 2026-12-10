@@ -1,6 +1,6 @@
 ---
 title: "The 900ms button: a field guide to actually fixing INP"
-description: "Trace a 900 ms interaction from field data to a browser performance recording, then find the code responsible for the slow response."
+description: "Trace a 900 ms interaction from real-user data to a browser performance recording, then fix the fetch waterfall and long tasks that delayed the response."
 datetime: "2026-08-05"
 ---
 

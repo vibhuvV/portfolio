@@ -1,6 +1,6 @@
 ---
 title: "HTML Can Do That"
-description: "We often reach for complex JavaScript solutions for UI patterns that modern browsers handle natively."
+description: "Build modals, popovers, and autocomplete with native HTML. See where built-in browser behavior can replace JavaScript and how to make each pattern accessible."
 datetime: "2026-08-20"
 ---
 

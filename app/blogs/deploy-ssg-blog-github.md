@@ -1,6 +1,6 @@
 ---
 title: Deploy SSG blog site on github
-description: "Deploy a prerendered React Router blog to GitHub Pages with GitHub Actions so new Markdown posts publish when you push them."
+description: "Deploy a prerendered React Router blog to GitHub Pages with GitHub Actions. Publish new Markdown posts on push and configure the base path for your site."
 datetime: "2025-01-14"
 ---
 

@@ -8,8 +8,8 @@ const shareImage = publicUrl("og-image.png");
 const shareImageAlt = "Vaibhav Verma, Senior Software Engineer";
 
 export const profileDescription =
-  `${MY_DETAILS.name} is a full-stack developer based in Gurugram, India. ` +
-  `He builds AI workflows at ${MY_DETAILS.currentWork.company} and writes about React and web performance.`;
+  `${MY_DETAILS.name} is a full-stack developer in Gurugram, India. ` +
+  `He builds AI workflows at ${MY_DETAILS.currentWork.company} and writes about React, web performance, and building for the web.`;
 
 interface BuildMetaArgs {
   title: string;
