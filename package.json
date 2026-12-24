@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_ENV=production react-router build && node scripts/generate-sitemap.mjs",
+    "blog:draft:local": "node scripts/blog-draft/preview.mjs",
     "dev": "react-router dev",
     "start": "cross-env NODE_ENV=production react-router-serve ./build/server/index.js",
     "stage:pages": "node scripts/stage-pages.mjs",

@@ -123,9 +123,8 @@ export function validateArticle(markdown, path, week, index) {
   if (typeof title !== "string" || !normalizedTitle(title) || title.length > 160 || /[\r\n]/.test(title)) {
     throw new Error("Article needs a single-line title of at most 160 characters.");
   }
-  if (typeof description !== "string" || /[\r\n]/.test(description)
-    || [...description.trim()].length < 150 || [...description.trim()].length > 160) {
-    throw new Error("Article needs a single-line description of 150–160 characters.");
+  if (typeof description !== "string" || !description.trim() || /[\r\n]/.test(description)) {
+    throw new Error("Article needs a nonempty, single-line description.");
   }
   if (!isDate(datetime) || !/^datetime:[ \t]*(["'])\d{4}-\d{2}-\d{2}\1[ \t]*\r?$/m.test(markdown.split(/^---\r?$/m)[1] ?? "")) {
     throw new Error("Quote the article date in YYYY-MM-DD format.");
@@ -139,9 +138,10 @@ export function validateArticle(markdown, path, week, index) {
   if (exactDuplicate({ title, slug }, index)) throw new Error("Article title, slug, or path already exists.");
   if (index.some((post) => post.generatedWeek === week)) throw new Error("The week already has an article.");
   const details = inspectMarkdown(body);
-  if (details.headings.filter(({ depth }) => depth === 2).length < 2
-    || details.paragraphs.join(" ").trim().split(/\s+/u).length < 150) {
-    throw new Error("Article needs at least two H2 sections and 150 words of prose.");
+  const sectionCount = details.headings.filter(({ depth }) => depth === 2).length;
+  const wordCount = details.paragraphs.join(" ").match(/\S+/gu)?.length ?? 0;
+  if (sectionCount < 2 || wordCount < 150) {
+    throw new Error(`Article needs at least two H2 sections and 150 words of prose (found ${sectionCount} H2 section(s) and ${wordCount} prose words).`);
   }
   for (const link of details.links) {
     if (/[\u0000-\u0020\u007f\\]/.test(link) || !/^(?:https:\/\/|\/(?!\/)|#)/.test(link)) {

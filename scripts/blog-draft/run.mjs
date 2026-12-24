@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import {
-  BRANCH_PREFIX, makeMarkdown, postPath, publishedIndex, reviewBody, validateArticle,
+  BRANCH_PREFIX, postPath, publishedIndex, reviewBody, validateArticle,
   validateGeneratedPr, weekOf,
 } from "./content.mjs";
 import { compareLink, gate, githubClient, openReview } from "./github.mjs";
@@ -105,9 +105,8 @@ async function run() {
   if (command === "draft") {
     const { topic, path, week } = draftContext();
     const index = await publishedIndex();
-    const article = await draftArticle(askNvidia(), topic);
-    const markdown = makeMarkdown(topic, article, week, new Date().toISOString().slice(0, 10));
-    validateArticle(markdown, path, week, index);
+    const date = new Date().toISOString().slice(0, 10);
+    const markdown = await draftArticle(askNvidia(), topic, { week, date, index });
     await writeFile(path, markdown, { flag: "wx" });
     await output({ digest: digest(markdown) });
     return;
@@ -164,6 +163,8 @@ async function run() {
 try {
   await run();
 } catch (error) {
-  await summary(`Blog draft check failed. ${error.message}`);
+  const message = `Blog draft check failed. ${error.message}`;
+  console.error(message);
+  if (env.GITHUB_STEP_SUMMARY) await summary(message);
   process.exitCode = 1;
 }

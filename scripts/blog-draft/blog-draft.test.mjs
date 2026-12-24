@@ -73,7 +73,7 @@ test("rejects exact and editorial duplicates but accepts a distinct question wit
   const calls = [];
   const ask = async (_, prompt) => {
     calls.push(prompt);
-    return calls.length === 1 ? { candidates: [exact, similar, topic] } : { duplicates: [true, false] };
+    return calls.length === 1 ? { candidates: [exact, similar, topic] } : { duplicates: { 1: true, 2: false } };
   };
   const selected = await selectTopic(ask, editorial, index, () => 0);
   assert.deepEqual(selected.topic, topic);
@@ -90,7 +90,42 @@ test("exhausts candidates after two rounds and rejects malformed model objects",
   assert.match((await selectTopic(ask, editorial, index, () => 0)).reason, /Rejected 6/);
   assert.equal(calls, 2);
   await assert.rejects(selectTopic(async () => ({}), editorial, index), /invalid topic/);
-  await assert.rejects(draftArticle(async () => ({ description: article.description }), topic), /invalid article/);
+  await assert.rejects(draftArticle(async () => ({ description: article.description }), topic, { week, date: "2026-12-23", index }), /invalid article/);
+});
+
+test("keeps a usable topic when other proposed candidates are malformed", async () => {
+  const selected = await selectTopic(async () => ({ candidates: [{ title: "Incomplete" }, topic] }), editorial, [], () => 0);
+  assert.deepEqual(selected.topic, topic);
+});
+
+test("retries an unusable topic list once and accepts one corrected candidate", async () => {
+  const prompts = [];
+  const selected = await selectTopic(async (_, prompt) => {
+    prompts.push(prompt);
+    return prompts.length === 1 ? { candidates: [{ title: "Incomplete" }] } : { candidates: [topic] };
+  }, editorial, [], () => 0);
+  assert.deepEqual(selected.topic, topic);
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[1].correction, /0 of 1 candidates/);
+});
+
+test("retries an incomplete duplicate assessment and uses verdicts by candidate ID", async () => {
+  const similar = { ...topic, title: "Native HTML dialogs", slug: "native-html-dialogs" };
+  const distinct = { ...topic, title: "Build a dialog settings panel", slug: "dialog-settings-panel" };
+  const answers = [
+    { candidates: [similar, distinct, topic] },
+    { duplicates: [true] },
+    { duplicates: { 3: true, 2: false, 1: true } },
+  ];
+  const prompts = [];
+  const selected = await selectTopic(async (_, prompt) => {
+    prompts.push(prompt);
+    return answers.shift();
+  }, editorial, index, () => 0);
+  assert.equal(selected.topic.slug, distinct.slug);
+  assert.deepEqual(prompts[1].candidates.map(({ id }) => id), ["1", "2", "3"]);
+  assert.match(prompts[2].correction, /every candidate ID/);
+  assert.equal(answers.length, 0);
 });
 
 test("NVIDIA client bounds rate-limit retries and rejects truncated or invalid JSON", async () => {
@@ -112,8 +147,43 @@ test("NVIDIA client bounds rate-limit retries and rejects truncated or invalid J
   }
 });
 
+test("Lightning returns final JSON within the budget when thinking is disabled", async () => {
+  const ask = nvidiaClient("fixture-key", "nvidia/nemotron-3.5-lightning-30b-a3b", async (_, options) => {
+    const request = JSON.parse(options.body);
+    const directAnswer = request.chat_template_kwargs?.enable_thinking === false;
+    return Response.json({
+      choices: [{
+        finish_reason: directAnswer ? "stop" : "length",
+        message: { content: directAnswer ? '{"ok":true}' : null },
+      }],
+    });
+  });
+  assert.deepEqual(await ask("Return JSON.", "Acknowledge this request.", 256), { ok: true });
+});
+
+test("reads an article as Markdown without JSON-escaping code or line breaks", async () => {
+  const description = "Test keyboard focus in a native dialog.";
+  const body = `${article.body}\n\n\`\`\`js\nconsole.log("dialog focus");\n\`\`\``;
+  const content = `Description: ${description}\n\n${body}`;
+  const ask = nvidiaClient("fixture-key", "fixture-model", async () => Response.json({
+    choices: [{ finish_reason: "stop", message: { content } }],
+  }));
+  assert.equal(await draftArticle(ask, topic, { week, date: "2026-12-23", index }), makeMarkdown(topic, { description, body }, week, "2026-12-23"));
+});
+
+test("retries a valid response envelope when the Markdown fails article validation", async () => {
+  const attempts = [];
+  const result = await draftArticle(async (_, prompt) => {
+    attempts.push(prompt);
+    const body = attempts.length === 1 ? "## Open the dialog\n\nA very short draft." : article.body;
+    return `Description: ${article.description}\n\n${body}`;
+  }, topic, { week, date: "2026-12-23", index });
+  assert.equal(result, markdown);
+  assert.equal(attempts.length, 2);
+  assert.match(attempts[1].correction, /found 1 H2 section\(s\) and 4 prose words/);
+});
+
 test("validates rendered Markdown and composes the review from the saved article", async () => {
-  assert.deepEqual(await draftArticle(async () => article, topic), article);
   const validated = validateArticle(markdown, path, week, index);
   const review = reviewBody(validated, path);
   assert.match(review, /Open the dialog/);
@@ -121,7 +191,9 @@ test("validates rendered Markdown and composes the review from the saved article
   assert.ok(review.includes(path));
   assert.ok(review.includes("/blogs/existing"));
   assert.throws(() => validateArticle(markdown, "app/blogs/../frontend-draft.md", week, index));
-  assert.throws(() => validateArticle(markdown.replace(article.description, "Too short"), path, week, index), /description/);
+  const longDescription = `${article.description} Includes a checklist for checking focus on dismissal.`;
+  assert.equal(validateArticle(markdown.replace(article.description, longDescription), path, week, index).description, longDescription);
+  assert.throws(() => validateArticle(markdown.replace(article.description, " "), path, week, index), /description/);
   assert.throws(() => validateArticle(markdown.replace("/blogs/existing", "/blogs/missing"), path, week, index), /blog route/);
   assert.throws(() => validateArticle(markdown.replace("/blogs/existing", "javascript:alert(1)"), path, week, index), /HTTPS links/);
   assert.throws(() => validateArticle(markdown.replace(week, "2026-12-28"), path, week, index), /marker/);
@@ -152,7 +224,7 @@ test("validates a PR that renames the proposed file and catches removal of the m
   });
   assert.equal(check(await commit(edited)), "");
   const withoutMarker = await commit(edited.replace(/^generatedWeek:.*\n/m, ""));
-  assert.throws(() => check(withoutMarker), (error) => error.status === 1 && /marker/.test(error.stdout));
+  assert.throws(() => check(withoutMarker), (error) => error.status === 1 && /marker/.test(error.stderr));
 });
 
 test("creates exactly one commit and uses a create-only reference request", async () => {

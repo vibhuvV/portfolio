@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { readdir } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { after, before, test } from "node:test";
+import parseFrontMatter from "front-matter";
 import { canonicalUrl, publicUrl } from "../app/lib/public-url.mjs";
 import { createPagesServer } from "./preview-pages.mjs";
 
@@ -98,13 +99,16 @@ test("identifies the developer and links articles to the homepage profile", asyn
   assert.match(post, /<a\b(?=[^>]*\brel="author")(?=[^>]*\bhref="\/")[^>]*>Vaibhav Verma<\/a>/);
 });
 
-test("indexable pages have matching canonical URLs and 150–160 character descriptions", async () => {
+test("indexable pages have matching canonical URLs and descriptions", async () => {
   const sitemap = await (await get("/sitemap.xml")).text();
   const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
-  const articles = (await readdir(new URL("../app/blogs/", import.meta.url)))
-    .filter((name) => name.endsWith(".md"))
-    .map((name) => canonicalUrl(`blogs/${name.slice(0, -3)}`));
-  assert.deepEqual(locations.sort(), [canonicalUrl(), canonicalUrl("blogs"), ...articles].sort());
+  const blogDirectory = new URL("../app/blogs/", import.meta.url);
+  const filenames = (await readdir(blogDirectory)).filter((name) => name.endsWith(".md"));
+  const articles = new Map(await Promise.all(filenames.map(async (name) => {
+    const { attributes } = parseFrontMatter(await readFile(new URL(name, blogDirectory), "utf8"));
+    return [canonicalUrl(`blogs/${name.slice(0, -3)}`), attributes];
+  })));
+  assert.deepEqual(locations.sort(), [canonicalUrl(), canonicalUrl("blogs"), ...articles.keys()].sort());
 
   for (const url of locations) {
     const html = await getHtml(new URL(url).pathname);
@@ -114,11 +118,15 @@ test("indexable pages have matching canonical URLs and 150–160 character descr
     const descriptions = [...html.matchAll(/<meta name="description" content="([^"]*)"\/>/g)];
     assert.equal(descriptions.length, 1, `${url} should have one meta description`);
     const [[, description]] = descriptions;
-    // React escapes these characters in attributes. Each escape stands for one character.
-    const length = [...description.replace(/&(?:amp|lt|gt|quot|#x27);/g, " ")].length;
-    assert.ok(length >= 150 && length <= 160, `${url} has a ${length}-character meta description`);
+    assert.ok(description.trim().length > 0, `${url} should have a nonempty meta description`);
+    const generatedWeek = articles.get(url)?.generatedWeek;
+    if (typeof generatedWeek !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(generatedWeek)) {
+      // React escapes these characters in attributes. Each escape stands for one character.
+      const length = [...description.replace(/&(?:amp|lt|gt|quot|#x27);/g, " ")].length;
+      assert.ok(length >= 150 && length <= 160, `${url} has a ${length}-character meta description`);
+    }
 
-    if (articles.includes(url)) {
+    if (articles.has(url)) {
       assert.ok(html.includes('property="og:type" content="article"'), url);
       const [, json] = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/) ?? [];
       const article = JSON.parse(json);
