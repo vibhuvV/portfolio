@@ -1,0 +1,15 @@
+{
+  "audience": "Practicing frontend engineers building and maintaining production web applications",
+  "subjects": [
+    "React and TypeScript",
+    "HTML and CSS",
+    "Accessibility",
+    "Browser APIs",
+    "Web performance"
+  ],
+  "angles": [
+    "A debugging walkthrough using a reproducible example",
+    "An implementation tradeoff with a decision rule",
+    "A practical pattern and the conditions where it breaks down"
+  ]
+}

@@ -8,6 +8,7 @@
     "start": "cross-env NODE_ENV=production react-router-serve ./build/server/index.js",
     "stage:pages": "node scripts/stage-pages.mjs",
     "preview:pages": "pnpm stage:pages && node scripts/preview-pages.mjs",
+    "test:blog-draft": "node --test scripts/blog-draft/blog-draft.test.mjs",
     "test:pages": "pnpm stage:pages && node --test scripts/pages.test.mjs",
     "typecheck": "react-router typegen && tsc"
   },

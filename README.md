@@ -54,7 +54,7 @@ The normal dev, build, and deploy path does not require application secrets. The
 3. Preview the Markdown in GitHub or open `/blogs/ship-a-static-blog` locally. GitHub’s preview is useful for prose, but it does not render the site’s custom styling or reproduce its routing.
 4. Commit and push or merge into `main`. A successful [Pages workflow](https://github.com/vibhuvV/portfolio/actions) publishes the post, updates the blog index, and regenerates the [sitemap](https://vaibhavverma.dev/sitemap.xml). The new page in this example would be `/blogs/ship-a-static-blog/`. Do not commit `build/`.
 
-**Optional AI drafting:** [`workflows/`](workflows/README.md) documents the n8n workflow for drafting posts. Review generated drafts before publishing them.
+**Optional AI drafting:** The [weekly GitHub Actions workflow](scripts/blog-draft/README.md) opens a PR for human review. [`workflows/`](workflows/README.md) documents the separate n8n workflow.
 
 ## How the code fits together
 

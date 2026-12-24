@@ -1,0 +1,162 @@
+name: Weekly blog draft
+
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: weekly-blog-draft
+  cancel-in-progress: false
+
+env:
+  BLOG_BASE: main
+
+jobs:
+  gate-and-select:
+    name: Gate and select a topic
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (vars.BLOG_DRAFT_ENABLED == 'scheduled' ||
+      (vars.BLOG_DRAFT_ENABLED == 'manual' && github.event_name == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: blog-draft
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      selected: ${{ steps.select.outputs.selected }}
+      topic: ${{ steps.select.outputs.topic }}
+      week: ${{ steps.gate.outputs.week }}
+      base_sha: ${{ steps.gate.outputs.base_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check weekly eligibility
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/blog-draft/run.mjs gate
+      - name: Select a distinct topic
+        id: select
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_MODEL_ID: ${{ vars.NVIDIA_MODEL_ID }}
+        run: node scripts/blog-draft/run.mjs select
+
+  write-and-save:
+    name: Write, validate, and save Markdown
+    needs: gate-and-select
+    if: needs.gate-and-select.outputs.selected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: blog-draft
+    permissions:
+      contents: write
+      pull-requests: read
+    env:
+      BLOG_BASE_SHA: ${{ needs.gate-and-select.outputs.base_sha }}
+      BLOG_TOPIC: ${{ needs.gate-and-select.outputs.topic }}
+      BLOG_WEEK: ${{ needs.gate-and-select.outputs.week }}
+    outputs:
+      branch: ${{ steps.save.outputs.branch }}
+      path: ${{ steps.save.outputs.path }}
+      sha: ${{ steps.save.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BLOG_BASE_SHA }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Recheck eligibility before drafting
+        id: recheck
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/blog-draft/run.mjs recheck
+      - name: Generate and validate Markdown
+        id: draft
+        if: steps.recheck.outputs.eligible == 'true'
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_MODEL_ID: ${{ vars.NVIDIA_MODEL_ID }}
+        run: node scripts/blog-draft/run.mjs draft
+      - name: Build and test Pages artifact
+        if: steps.draft.outputs.digest != ''
+        run: |
+          pnpm build
+          pnpm test:pages
+      - name: Create the draft commit and branch
+        id: save
+        if: steps.draft.outputs.digest != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOG_ARTICLE_DIGEST: ${{ steps.draft.outputs.digest }}
+        run: node scripts/blog-draft/run.mjs save
+
+  open-review-pr:
+    name: Open the review pull request
+    needs: [gate-and-select, write-and-save]
+    if: needs.write-and-save.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: blog-draft
+    permissions:
+      contents: read
+    env:
+      BLOG_BASE_SHA: ${{ needs.gate-and-select.outputs.base_sha }}
+      BLOG_WEEK: ${{ needs.gate-and-select.outputs.week }}
+      BLOG_BRANCH: ${{ needs.write-and-save.outputs.branch }}
+      BLOG_PATH: ${{ needs.write-and-save.outputs.path }}
+      BLOG_DRAFT_SHA: ${{ needs.write-and-save.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BLOG_BASE_SHA }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Mint repository-scoped PR token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BLOG_PR_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BLOG_PR_APP_PRIVATE_KEY }}
+          permission-pull-requests: write
+      - name: Open the generated PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOG_PR_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: node scripts/blog-draft/run.mjs open
+      - name: Link the saved draft if handoff fails
+        if: failure()
+        run: |
+          printf 'PR handoff failed. [Inspect the saved draft](https://github.com/%s/compare/%s...%s).\n' \
+            "$GITHUB_REPOSITORY" "$BLOG_BASE" "$BLOG_BRANCH" >> "$GITHUB_STEP_SUMMARY"
